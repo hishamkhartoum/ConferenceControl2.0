@@ -5,9 +5,9 @@ services:
     container_name: kamailio_a
     networks: 
       - sipnet
-    hostname: sipnet.a
+    hostname: acme.operator
     environment:
-      - SIP_DOMAIN=sipnet.a
+      - SIP_DOMAIN=acme.operator
       - WITH_DB=no
     volumes:
       - ./scripts/app.cfg:/etc/kamailio/kamailio.cfg:ro
@@ -20,9 +20,9 @@ services:
     container_name: kamailio_b
     networks: 
       - sipnet
-    hostname: sipnet.b
+    hostname: other.operator
     environment:
-      - SIP_DOMAIN=sipnet.b
+      - SIP_DOMAIN=other.operator
       - WITH_DB=no
     volumes:
       - ./scripts/app.cfg:/etc/kamailio/kamailio.cfg:ro
@@ -72,6 +72,47 @@ services:
       - sipnet
     restart: unless-stopped
 
+  terminal_leader:
+    image: twinkle:igrs_2026
+    container_name: terminal_leader
+    hostname: sipnet.leader
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ./.docker.xauth:/root/.Xauthority:ro
+      - ./config/Leader.cfg:/tmp/twinkle/Leader.cfg:ro
+      - ./config/twinkle_leader.sys:/tmp/twinkle/twinkle.sys:ro
+      - ./scripts_aux/.asoundrc:/root/.asoundrc:ro
+      - ./scripts_aux/start.sh:/root/start.sh:ro
+      - twinkle-leader:/root/.twinkle
+    environment:
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=/root/.Xauthority
+      - QT_X11_NO_MITSHM=1
+    entrypoint: ["sh", "/root/start.sh"]
+    networks:
+      - sipnet
+    restart: unless-stopped
+
+  terminal_eve:
+    image: twinkle:igrs_2026
+    container_name: terminal_eve
+    hostname: sipnet.eve
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ./.docker.xauth:/root/.Xauthority:ro
+      - ./config/Eve.cfg:/tmp/twinkle/Eve.cfg:ro
+      - ./config/twinkle_eve.sys:/tmp/twinkle/twinkle.sys:ro
+      - ./scripts_aux/.asoundrc:/root/.asoundrc:ro
+      - ./scripts_aux/start.sh:/root/start.sh:ro
+      - twinkle-eve:/root/.twinkle
+    environment:
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=/root/.Xauthority
+      - QT_X11_NO_MITSHM=1
+    entrypoint: ["sh", "/root/start.sh"]
+    networks:
+      - sipnet
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
@@ -101,4 +142,6 @@ networks:
 volumes:
   twinkle-alice:
   twinkle-bob:
+  twinkle-leader:
+  twinkle-eve:
   redis_data:

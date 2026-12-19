@@ -36,6 +36,11 @@ class kamailio:
             KSR.info("REGISTER R-URI: " + KSR.pv.get("$ru") + "\n")      # Obtaining values via Pseudo-variables (pv)
             KSR.info("            To: " + KSR.pv.get("$tu") +
                            " Contact: " + KSR.hdr.get("Contact") +"\n")  # Obtaining values via message header fields
+            # Validate the user's domain
+            if KSR.pv.get("$td") != self.local_domain:
+                KSR.sl.send_reply(403, "Forbidden")
+                return 1
+            
             KSR.registrar.save('location', 0)                            # Calling Kamailio "registrar" module
             return 1
 
